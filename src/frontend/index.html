@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171e">
+  <title>Weekly Overview · Investing</title>
+  <link rel="stylesheet" href="/assets/chart.css">
+  <link rel="stylesheet" href="/assets/weekly.css">
+  <script type="module" src="/assets/weekly.js"></script>
+</head>
+<body>
+  <header><nav class="shell brand" aria-label="Main navigation">
+    <a href="/" aria-current="page">Weekly overview</a>
+    <a href="/chart">Market Explorer</a>
+  </nav></header>
+  <main class="shell">
+    <h1>Sector rotation</h1>
+    <p class="week" id="week" role="status">Loading weekly market data…</p>
+    <div class="maps" id="maps" hidden>
+      <section aria-labelledby="price-heading">
+        <div class="map-heading">
+          <h2 id="price-heading">Canadian ETF price return</h2>
+          <p id="price-period"></p>
+        </div>
+        <p class="map-note">Change between closing prices. Stronger colors show larger gains or losses.</p>
+        <ul class="heatmap" id="returns"></ul>
+      </section>
+      <section aria-labelledby="volume-heading">
+        <div class="map-heading">
+          <h2 id="volume-heading">U.S. ETF dollar volume</h2>
+          <p id="volume-period"></p>
+        </div>
+        <p class="map-note">Tiles show the change in average dollar volume per U.S. trading session versus the prior week. Weekly totals estimate dollars traded using each session’s shares traded × closing price.</p>
+        <ul class="heatmap" id="volumes"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

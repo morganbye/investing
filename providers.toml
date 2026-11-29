@@ -1,0 +1,26 @@
+# Add a table for each implemented provider. Keep credentials in the environment.
+[providers]
+
+[providers.yahoo_finance.options]
+period = "1mo"
+interval = "1d"
+timeout = 10
+sector_etfs = [
+    { ticker = "ZXLK", sector = "Technology", yahoo_symbol = "ZXLK.TO", us_equivalent = "XLK" },
+    { ticker = "ZXLF", sector = "Financials", yahoo_symbol = "ZXLF.TO", us_equivalent = "XLF" },
+    { ticker = "ZXLE", sector = "Energy", yahoo_symbol = "ZXLE.TO", us_equivalent = "XLE" },
+    { ticker = "ZXLV", sector = "Healthcare", yahoo_symbol = "ZXLV.TO", us_equivalent = "XLV" },
+    { ticker = "ZXLI", sector = "Industrials", yahoo_symbol = "ZXLI.TO", us_equivalent = "XLI" },
+    { ticker = "ZXLU", sector = "Utilities", yahoo_symbol = "ZXLU.TO", us_equivalent = "XLU" },
+    { ticker = "ZXLB", sector = "Materials", yahoo_symbol = "ZXLB.TO", us_equivalent = "XLB" },
+    { ticker = "ZXLR", sector = "Real estate", yahoo_symbol = "ZXLR.TO", us_equivalent = "XLRE" },
+    { ticker = "ZXLY", sector = "Consumer discretionary", yahoo_symbol = "ZXLY.TO", us_equivalent = "XLY" },
+    { ticker = "ZXLP", sector = "Consumer staples", yahoo_symbol = "ZXLP.TO", us_equivalent = "XLP" },
+    { ticker = "ZXLC", sector = "Communication services", yahoo_symbol = "ZXLC.TO", us_equivalent = "XLC" },
+]
+
+# [providers.example]
+# token_env = "EXAMPLE_API_TOKEN"
+#
+# [providers.example.options]
+# base_url = "https://api.example.com"

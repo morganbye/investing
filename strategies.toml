@@ -1,0 +1,55 @@
+[relative_momentum]
+id = 1
+description = "Hold the three strongest sectors over 63 trading sessions."
+rebalance = "weekly"
+indicators.momentum = {type = "return", window = 63}
+selection = {rank_by = "momentum", top_n = 3}
+allocation = {method = "equal_weight"}
+
+[trend_following]
+id = 2
+description = "Hold sectors above their 100-session moving average."
+rebalance = "weekly"
+indicators.sma = {type = "sma", window = 100}
+eligibility = [{left = "adjusted_close", operator = ">", right = "sma"}]
+allocation = {method = "equal_weight_universe"}
+
+[dual_momentum]
+id = 3
+description = "Hold up to three sectors with the strongest positive 126-session returns."
+rebalance = "monthly"
+indicators.momentum = {type = "return", window = 126}
+eligibility = [{left = "momentum", operator = ">", right = 0}]
+selection = {rank_by = "momentum", top_n = 3}
+allocation = {method = "equal_weight_slots", slots = 3}
+
+[trend_mean_reversion]
+id = 4
+description = "Select short-term weakness within established uptrends."
+rebalance = "weekly"
+indicators.sma_long = {type = "sma", window = 100}
+indicators.short_return = {type = "return", window = 10}
+indicators.rsi = {type = "rsi", window = 14}
+eligibility = [
+    {left = "adjusted_close", operator = ">", right = "sma_long"},
+    {left = "rsi", operator = "<", right = 45},
+]
+selection = {rank_by = "short_return", order = "ascending", top_n = 3}
+allocation = {method = "equal_weight_slots", slots = 3}
+
+[minimum_volatility]
+id = 5
+description = "Select the five lowest-volatility sectors and weight them inversely to volatility."
+rebalance = "monthly"
+indicators.volatility = {type = "annualized_volatility", window = 63}
+selection = {rank_by = "volatility", order = "ascending", top_n = 5}
+allocation = {method = "inverse_volatility", indicator = "volatility", max_weight = 0.30}
+
+[golden_cross]
+id = 6
+description = "Enter on a 50/200 golden cross and hold until a death cross."
+rebalance = "daily"
+indicators.fast_sma = {type = "sma", window = 50}
+indicators.slow_sma = {type = "sma", window = 200}
+crossover = {fast = "fast_sma", slow = "slow_sma"}
+allocation = {method = "equal_weight_universe"}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171e">
+  <title>Market Explorer · Investing</title>
+  <link rel="stylesheet" href="/assets/chart.css">
+  <script type="module" src="/assets/chart.js"></script>
+</head>
+<body>
+  <header><nav class="shell brand" aria-label="Main navigation">
+    <a href="/">Weekly overview</a>
+    <a href="/chart" aria-current="page">Market Explorer</a>
+  </nav></header>
+  <main class="shell">
+    <h1>Market explorer</h1>
+    <div class="filters">
+      <label>Ticker<select id="ticker" disabled></select></label>
+      <fieldset id="ranges">
+        <legend>Date range</legend>
+        <label><input type="radio" name="range" value="1">1M</label>
+        <label><input type="radio" name="range" value="3">3M</label>
+        <label><input type="radio" name="range" value="12" checked>1Y</label>
+        <label><input type="radio" name="range" value="all">All</label>
+      </fieldset>
+    </div>
+    <section class="panel" aria-labelledby="instrument">
+      <div class="summary">
+        <div><h2 id="instrument">Daily prices</h2><p id="sector"></p></div>
+        <div class="quote"><strong id="close"></strong><span id="change"></span></div>
+      </div>
+      <div class="indicators">
+        <fieldset>
+          <legend>Indicators</legend>
+          <label class="fast"><input type="checkbox" data-days="20" checked>SMA 20</label>
+          <label class="medium"><input type="checkbox" data-days="50">SMA 50</label>
+          <label class="slow"><input type="checkbox" data-days="200">SMA 200</label>
+          <label><input type="checkbox" id="volume" checked>Volume</label>
+        </fieldset>
+      </div>
+      <p id="status" role="status">Loading configured tickers…</p>
+      <div id="plot" hidden>
+        <canvas id="chart" tabindex="0" aria-label="Daily price chart. Use left and right arrow keys to inspect trading sessions."></canvas>
+        <p id="inspection" aria-live="polite"></p>
+      </div>
+      <footer><span id="coverage"></span><span>Daily bars · Yahoo Finance</span></footer>
+    </section>
+  </main>
+</body>
+</html>
