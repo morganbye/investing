@@ -13,9 +13,11 @@
   <header><nav class="shell brand" aria-label="Main navigation">
     <a href="/" aria-current="page">Weekly overview</a>
     <a href="/chart">Market Explorer</a>
+    <a href="/alerts">Alerts<span id="recommendation-alert-count" role="status"></span></a>
   </nav></header>
   <main class="shell">
-    <h1>Sector rotation</h1>
+    <p id="market-refresh-status" role="status" hidden></p>
+    <h1>Market watchlist</h1>
     <p class="week" id="week" role="status">Loading weekly market data…</p>
     <div class="maps" id="maps" hidden>
       <section aria-labelledby="price-heading">
@@ -23,7 +25,7 @@
           <h2 id="price-heading">Canadian ETF price return</h2>
           <p id="price-period"></p>
         </div>
-        <p class="map-note">Change between closing prices. Stronger colors show larger gains or losses.</p>
+        <p class="map-note">Close-to-close returns for Canadian sector ETFs and Canadian-listed gold, silver, and Bitcoin proxies. Stronger colors show larger moves.</p>
         <ul class="heatmap" id="returns"></ul>
       </section>
       <section aria-labelledby="volume-heading">
@@ -31,7 +33,7 @@
           <h2 id="volume-heading">U.S. ETF dollar volume</h2>
           <p id="volume-period"></p>
         </div>
-        <p class="map-note">Tiles show the change in average dollar volume per U.S. trading session versus the prior week. Weekly totals estimate dollars traded using each session’s shares traded × closing price.</p>
+        <p class="map-note">Tiles compare average dollar volume across each ETF’s recorded U.S. trading sessions in each week. Totals estimate dollars traded using each session’s shares traded × closing price.</p>
         <ul class="heatmap" id="volumes"></ul>
       </section>
     </div>

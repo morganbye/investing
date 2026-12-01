@@ -20,7 +20,7 @@ from .engine.signals import DEFAULT_STRATEGIES, evaluate_signals, load_strategy
 from .ingest import (
     configured_sector_tickers,
     daily_price_request,
-    with_sector_counterparts,
+    with_watchlist_counterparts,
     ingest_daily_prices,
     ingest_sector_prices,
 )
@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     fetch = commands.add_parser("fetch", help="Fetch daily prices for sector ETFs or explicit tickers")
     selection = fetch.add_mutually_exclusive_group()
     selection.add_argument(
-        "--all-sectors", action="store_true", help="Fetch every configured sector ETF"
+        "--all-sectors", action="store_true", help="Fetch the full watchlist and its U.S. listings"
     )
     selection.add_argument(
         "tickers", nargs="*", help="Yahoo Finance symbols (default: first three configured sector ETFs)"
@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 tickers = tuple(args.tickers) or configured_sector_tickers(settings)[:3]
                 request = daily_price_request(
-                    with_sector_counterparts(tickers, settings), start=args.start, end=args.end,
+                    with_watchlist_counterparts(tickers, settings), start=args.start, end=args.end,
                 )
             counts = ingest_daily_prices(request, storage, settings)
     except (YFException, duckdb.Error, OSError, ValueError, KeyError, InvalidOperation) as error:

@@ -29,6 +29,7 @@ class FetchSelectionTests(unittest.TestCase):
                 "ZXLK.TO", "XLK", "ZXLF.TO", "XLF", "ZXLE.TO", "XLE",
                 "ZXLV.TO", "XLV", "ZXLI.TO", "XLI", "ZXLU.TO", "XLU", "ZXLB.TO", "XLB",
                 "ZXLR.TO", "XLRE", "ZXLY.TO", "XLY", "ZXLP.TO", "XLP", "ZXLC.TO", "XLC",
+                "CGL-C.TO", "GLD", "SVR-C.TO", "SLV", "BTCC-B.TO", "IBIT",
             ),
         )
 
@@ -45,6 +46,10 @@ class FetchSelectionTests(unittest.TestCase):
         self.assertEqual(canadian_first.tickers, ("ZXLK.TO", "XLK"))
         us_first = self.request_for("fetch", "xlk")
         self.assertEqual(us_first.tickers, ("XLK", "ZXLK.TO"))
+
+    def test_explicit_watchlist_proxy_fetches_both_listings_once(self):
+        request = self.request_for("fetch", "ibit", "btcc-b.to")
+        self.assertEqual(request.tickers, ("IBIT", "BTCC-B.TO"))
 
     def test_all_sectors_conflicts_with_explicit_tickers(self):
         for args in (["AAPL", "--all-sectors"], ["--all-sectors", "AAPL"]):

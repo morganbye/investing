@@ -1,0 +1,18 @@
+# Set enabled = false to pause a rule. Use tickers = "all" for every configured
+# Canadian watchlist symbol and its U.S. counterpart, or list specific symbols.
+
+[rules.crossover]
+enabled = true
+tickers = ["ZXLC.TO"]
+
+[rules.rollover]
+enabled = true
+tickers = ["ZXLP.TO"]
+
+[rules.heartbeat]
+enabled = true
+tickers = "all"
+
+[rules.bearish_crossover]
+enabled = true
+tickers = ["ZXLP.TO"]

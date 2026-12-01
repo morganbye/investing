@@ -1,3 +1,7 @@
+import { checkNavigationAlerts, refreshMarketData } from "./alert-check.js";
+
+checkNavigationAlerts();
+
 const element = id => document.getElementById(id);
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
 const percent = new Intl.NumberFormat(undefined, {
@@ -44,22 +48,23 @@ function tile(instrument, value, detail, color, symbol = instrument.symbol) {
   return item;
 }
 
-function totalDollarVolume(barsByDate, dates) {
-  if (!dates.length) return null;
+function dollarVolume(barsByDate, dates) {
   let total = 0;
+  let sessions = 0;
   for (const date of dates) {
-    const bar = barsByDate.get(date);
-    if (bar?.volume == null || bar.close_price == null) return null;
+    const bar = barsByDate?.get(date);
+    if (bar?.volume == null || bar.close_price == null) continue;
     total += bar.volume * Number(bar.close_price);
+    sessions++;
   }
-  return total;
+  return { total, sessions };
 }
 
 async function load() {
   const catalog = await get("/tickers");
   const latest = catalog.map(item => item.last_date).filter(Boolean).sort().at(-1);
   if (!latest) {
-    element("week").textContent = "No daily prices have been loaded for the configured sector ETFs.";
+    element("week").textContent = "No daily prices have been loaded for the watchlist.";
     return;
   }
   const cutoff = shift(latest, -7);
@@ -90,27 +95,35 @@ async function load() {
     const history = byTicker.get(instrument.symbol);
     const start = Number(history.get(closeDate)?.close_price);
     const end = Number(history.get(latest)?.close_price);
-    const change = start > 0 && Number.isFinite(end) ? end / start - 1 : null;
+    const change = start > 0 && end > 0 ? end / start - 1 : null;
     const usHistory = byTicker.get(instrument.us_equivalent);
-    const total = usHistory ? totalDollarVolume(usHistory, thisWeek) : null;
-    const prior = usHistory ? totalDollarVolume(usHistory, priorWeek) : null;
-    const activity = total != null && prior > 0
-      ? (total / thisWeek.length) / (prior / priorWeek.length) - 1 : null;
+    const current = dollarVolume(usHistory, thisWeek);
+    const prior = dollarVolume(usHistory, priorWeek);
+    const activity = current.sessions > 0 && prior.total > 0
+      ? (current.total / current.sessions) / (prior.total / prior.sessions) - 1 : null;
+    let volumeDetail = "No U.S. equivalent configured";
+    if (usHistory) {
+      if (current.sessions === 0) {
+        volumeDetail = "No U.S. volume data this week";
+      } else {
+        volumeDetail = `${usd.format(current.total)} · ${current.sessions} ${current.sessions === 1 ? "session" : "sessions"}`;
+        if (activity == null) volumeDetail += " · Prior comparison unavailable";
+      }
+    }
     element("returns").append(tile(
       instrument, change == null ? "—" : percent.format(change),
       change == null ? "Missing closing price" : "", heat(change, .03),
     ));
     element("volumes").append(tile(
       instrument, activity == null ? "—" : percent.format(activity),
-      !usHistory ? "No U.S. equivalent configured" : total == null ? "Dollar volume unavailable"
-        : `${usd.format(total)} this week${activity == null ? " · Prior comparison unavailable" : ""}`,
-      heat(activity, .25), instrument.us_equivalent,
+      volumeDetail, heat(activity, .25), instrument.us_equivalent,
     ));
   }
   element("maps").hidden = false;
 }
 
 try {
+  await refreshMarketData();
   await load();
 } catch (error) {
   element("week").textContent = `Could not load weekly market data. ${error.message}.`;

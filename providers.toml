@@ -5,6 +5,11 @@
 period = "1mo"
 interval = "1d"
 timeout = 10
+watchlist_proxies = [
+    { yahoo_symbol = "CGL-C.TO", sector = "Gold", us_equivalent = "GLD" },
+    { yahoo_symbol = "SVR-C.TO", sector = "Silver", us_equivalent = "SLV" },
+    { yahoo_symbol = "BTCC-B.TO", sector = "Bitcoin", us_equivalent = "IBIT" },
+]
 sector_etfs = [
     { ticker = "ZXLK", sector = "Technology", yahoo_symbol = "ZXLK.TO", us_equivalent = "XLK" },
     { ticker = "ZXLF", sector = "Financials", yahoo_symbol = "ZXLF.TO", us_equivalent = "XLF" },

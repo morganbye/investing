@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171e">
+  <title>Alerts · Investing</title>
+  <link rel="stylesheet" href="/assets/chart.css">
+  <link rel="stylesheet" href="/assets/recommendations.css">
+  <script type="module" src="/assets/recommendations.js"></script>
+</head>
+<body>
+  <header><nav class="shell brand" aria-label="Main navigation">
+    <a href="/">Weekly overview</a>
+    <a href="/chart">Market Explorer</a>
+    <a href="/alerts" aria-current="page">Alerts<span id="recommendation-alert-count" role="status"></span></a>
+  </nav></header>
+  <main class="shell">
+    <p id="market-refresh-status" role="status" hidden></p>
+    <h1>Alerts</h1>
+    <section class="panel" aria-labelledby="alerts-heading">
+      <div class="alert-header">
+        <h2 id="alerts-heading">Recent signals</h2>
+        <label>Alert history
+          <select id="alert-window">
+            <option value="28" selected>Last 28 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+      </div>
+      <p id="alert-status" role="status">Waiting for the market data refresh…</p>
+      <ul id="alerts" hidden></ul>
+    </section>
+    <section class="watchlist-section" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Alert rules</h2>
+      <form id="rules-form">
+        <div id="rules" class="watchlist"></div>
+        <div class="settings-actions">
+          <button type="submit" disabled>Save rules</button>
+          <p id="rules-status" role="status">Loading alert settings…</p>
+        </div>
+      </form>
+    </section>
+    <section aria-labelledby="watchlist-heading" class="watchlist-section">
+      <h2 id="watchlist-heading">Watchlist status</h2>
+      <p id="heartbeat-range-status" class="note" hidden></p>
+      <div id="watchlist" class="watchlist"></div>
+      <p class="note">Refreshes market data on open and checks saved closes for new signals every minute.</p>
+    </section>
+    <template id="rule-template">
+      <fieldset class="panel rule-editor">
+        <legend></legend>
+        <label><input type="checkbox" class="rule-enabled"> Enabled</label>
+        <label class="rule-scope-label">Ticker scope
+          <select class="rule-scope">
+            <option value="all">Whole watchlist (Canadian and U.S.)</option>
+            <option value="specific">Specific tickers</option>
+          </select>
+        </label>
+        <div class="rule-tickers" role="group" aria-label="Specific tickers" hidden></div>
+      </fieldset>
+    </template>
+    <template id="watch-template">
+      <article class="panel watch">
+        <p class="rule-name"></p>
+        <h3><a></a></h3>
+        <p class="rule"></p>
+        <p class="readings"></p>
+        <p class="as-of"></p>
+      </article>
+    </template>
+  </main>
+</body>
+</html>

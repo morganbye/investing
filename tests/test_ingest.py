@@ -5,7 +5,9 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from backend.db import DuckDBStorage
+from backend.db.daily_prices import upsert_yahoo_daily_prices
 from backend.ingest import ingest_sector_prices
+from fastapi import HTTPException
 from backend.main import app, refresh_daily_prices, storage
 from backend.providers.historical_prices import PriceBar
 from backend.providers.yahoo_finance import YahooListing
@@ -49,3 +51,44 @@ class SectorIngestTests(unittest.TestCase):
         with patch("backend.main.ingest_sector_prices", return_value={"ZXLK.TO": 5}) as ingest:
             self.assertEqual(refresh_daily_prices(), {"ZXLK.TO": 5})
         ingest.assert_called_once_with(storage=storage)
+
+    def test_startup_refresh_reuses_only_successful_recent_results(self):
+        with (
+            patch("backend.main._refresh_result", None),
+            patch("backend.main.monotonic", side_effect=[100, 102, 401, 402]),
+            patch("backend.main.ingest_sector_prices", return_value={"ZXLK.TO": 5}) as ingest,
+        ):
+            refresh_daily_prices(reuse_recent=True)
+            refresh_daily_prices(reuse_recent=True)
+            self.assertEqual(ingest.call_count, 1)
+            refresh_daily_prices(reuse_recent=True)
+            self.assertEqual(ingest.call_count, 2)
+
+
+    def test_same_day_bar_requires_fetch_to_start_after_regular_close(self):
+        session_close = datetime(2026, 11, 30, 21, tzinfo=UTC)
+        listing = YahooListing("TOR", "America/Toronto", "ETF", "CAD", session_close)
+        bar = PriceBar(session_close - timedelta(hours=5), 10, 13, 9, 11, 11, 100)
+        with TemporaryDirectory() as directory:
+            database = DuckDBStorage(Path(directory) / "prices.duckdb")
+            for minutes, expected_count in [(-1, 0), (1, 1)]:
+                counts = upsert_yahoo_daily_prices(
+                    database, [("ZXLK.TO", [bar], listing)],
+                    fetched_at=session_close + timedelta(minutes=2),
+                    fetch_started_at=session_close + timedelta(minutes=minutes),
+                )
+                self.assertEqual(counts, {"ZXLK.TO": expected_count})
+
+    def test_incomplete_startup_refresh_is_not_reused(self):
+        with (
+            patch("backend.main._refresh_result", None),
+            patch(
+                "backend.main.ingest_sector_prices",
+                side_effect=[{"ZXLK.TO": 0}, {"ZXLK.TO": 5}],
+            ) as ingest,
+        ):
+            with self.assertRaises(HTTPException) as error:
+                refresh_daily_prices(reuse_recent=True)
+            self.assertEqual(error.exception.status_code, 502)
+            self.assertEqual(refresh_daily_prices(reuse_recent=True), {"ZXLK.TO": 5})
+            self.assertEqual(ingest.call_count, 2)

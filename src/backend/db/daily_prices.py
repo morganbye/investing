@@ -92,6 +92,7 @@ def upsert_yahoo_daily_prices(
     listings: list[tuple[str, list[PriceBar], YahooListing]],
     *,
     fetched_at: datetime,
+    fetch_started_at: datetime | None = None,
 ) -> dict[str, int]:
     """Save completed trading dates in one transaction, returning counts by ticker."""
     fetch_date = fetched_at.astimezone(UTC).date()
@@ -103,10 +104,18 @@ def upsert_yahoo_daily_prices(
         for symbol, bars, listing in listings:
             timezone = ZoneInfo(listing.timezone)
             today = fetched_at.astimezone(timezone).date()
+            regular_close = listing.regular_close
+            include_today = (
+                fetch_started_at is not None
+                and regular_close is not None
+                and regular_close.astimezone(timezone).date() == today
+                and regular_close <= fetch_started_at
+            )
             bars_by_date = {
                 trade_date: bar
                 for bar in bars
                 if (trade_date := bar.timestamp.astimezone(timezone).date()) < today
+                or (include_today and trade_date == today)
             }
             counts[symbol] = len(bars_by_date)
             if not bars_by_date:

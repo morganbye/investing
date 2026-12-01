@@ -4,24 +4,50 @@ From the repository root, use [uv](https://docs.astral.sh/uv/getting-started/ins
 
 ```sh
 uv sync --locked
-uv run uvicorn backend.main:app --app-dir src --reload --reload-dir src/backend
+uv run uvicorn backend.main:app --app-dir src --reload --reload-dir src
 ```
 
 Open [the API docs](http://127.0.0.1:8000/docs) or request `GET /health` to check DuckDB connectivity. The first health request creates `data/investing.duckdb` in the Git-ignored `data/` directory.
 
-Open the [weekly sector overview](http://127.0.0.1:8000/) for Canadian ETF
-close-to-close returns and U.S. sector ETF dollar volume over the seven
-calendar days ending at the latest stored sector session. Volume tiles
+Open the [weekly overview](http://127.0.0.1:8000/) for Canadian sector ETF
+returns and U.S. ETF dollar volume over the seven calendar days ending at
+the latest stored watchlist session. Gold, silver, and Bitcoin prices use
+unhedged Canadian-dollar listings (CGL-C.TO, SVR-C.TO, and BTCC-B.TO).
+Their U.S. dollar volume comes from GLD, SLV, and IBIT, respectively. Volume tiles
 show the week-over-week change in average dollar volume per U.S. trading
 session and the estimated weekly USD total. Each session's dollar volume
 is shares traded multiplied by its closing price. Each tile opens its ticker in Market Explorer.
 
+Open [Alerts](http://127.0.0.1:8000/alerts) for the signal watchlist and recent alerts. Opening an app tab refreshes Yahoo
+Finance daily bars before evaluating alerts. Navigation reuses a successful
+refresh for up to five minutes. Today's bar is included when Yahoo Finance reports
+that the regular session had closed before the fetch began.
+
+In Alerts, use **Alert rules** to enable or pause each rule
+and choose the whole watchlist or specific symbols. **Save rules** writes these
+settings to `recommendations.toml` and reruns the alert check using saved closes.
+The whole watchlist includes the Canadian listings and their U.S. equivalents.
+The alert feed defaults to the last 28 calendar days, with a 90-day option.
+The newest signals appear first.
+
+Heartbeat exits are enabled for the whole watchlist. The rule looks for at
+least six alternating visits to the outer fifths of a 30-session closing range.
+The range must span at least 3% of support. An exit is a close below support
+or above resistance after the previous close stayed within its prior range.
+The rule needs 31 prior closes to make that comparison.
+
 Open [Market Explorer](http://127.0.0.1:8000/chart) to chart daily closes for the
-Yahoo Finance sector ETFs in `providers.toml`. The ticker picker shows
+Yahoo Finance watchlist in `providers.toml`. The ticker picker shows
 configured symbols, including those awaiting a data load. Date presets end
 at the latest stored trading date for the selected ticker. Toggle 20-, 50-,
 and 200-session simple moving averages and a separate volume pane.
 Hover over the chart or focus it and use the arrow keys to inspect a session.
+Enable **Heartbeat levels** to show dashed support and resistance lines and
+markers at exit closes. Opening a heartbeat alert selects its session and
+enables the overlay.
+Click a session to anchor **Zoom in**, or focus the chart and press **+** or
+**−**. Use **Pan dates** to move the zoomed window and **Reset zoom** to
+restore the selected date preset.
 
 The page, assets, and routes that serve them live in `src/frontend/`. The
 backend includes those routes and exposes configured symbols, their U.S. equivalents, and stored date coverage through
@@ -43,7 +69,7 @@ For local development, copy `.env.example` to `.env` and fill in the required
 tokens. Run the backend with uv's environment file option.
 
 ```sh
-uv run --env-file .env uvicorn backend.main:app --app-dir src --reload --reload-dir src/backend
+uv run --env-file .env uvicorn backend.main:app --app-dir src --reload --reload-dir src
 ```
 
 For other launchers, set the same variables in the process environment.
@@ -93,8 +119,9 @@ PYTHONPATH=src uv run --locked python -m backend.cli demo
 
 With no tickers, `fetch` uses the first three entries in the ordered
 `sector_etfs` list in `providers.toml`: `ZXLK.TO`, `ZXLF.TO`, and `ZXLE.TO`.
-Use `--all-sectors` to fetch all 11 configured sector pairs in order.
-The `us_equivalent` field in `providers.toml` pairs each Canadian sector ETF
+Use `--all-sectors` to fetch all 11 configured sector pairs followed by the
+gold, silver, and Bitcoin pairs.
+The `us_equivalent` field in `providers.toml` pairs each Canadian listing
 with its U.S. counterpart. Fetching either member loads both. Other explicit
 symbols are fetched as listed. Combining
 `--all-sectors` with explicit symbols is a usage error.
@@ -108,10 +135,10 @@ new symbols on recognized exchanges and reuses existing provider symbol
 mappings. Pass `--db path/to/prices.duckdb` before the subcommand to use a
 different database.
 
-### Weekly sector refresh
+### Weekly watchlist refresh
 
 Call `ingest_sector_prices` from a Python ETL job with `src` on its import
-path. It uses the same 28-day window and configured sector list as
+path. It uses the same 28-day window and configured watchlist as
 `fetch --all-sectors`.
 
 ```python

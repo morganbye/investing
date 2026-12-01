@@ -28,14 +28,30 @@ def configured_sector_etfs(settings: ProviderSettings) -> list[dict[str, str]]:
     return sector_etfs
 
 
+def configured_watchlist(settings: ProviderSettings) -> list[dict[str, str]]:
+    proxies = settings.options.get("watchlist_proxies", [])
+    if not isinstance(proxies, list) or any(
+        not isinstance(proxy, dict)
+        or not isinstance(proxy.get("yahoo_symbol"), str)
+        or not proxy["yahoo_symbol"].strip()
+        or not isinstance(proxy.get("sector"), str)
+        or not proxy["sector"].strip()
+        or not isinstance(proxy.get("us_equivalent"), str)
+        or not proxy["us_equivalent"].strip()
+        for proxy in proxies
+    ):
+        raise ValueError("Configure watchlist_proxies with Canadian and U.S. symbols and labels.")
+    return configured_sector_etfs(settings) + proxies
+
+
 def configured_sector_tickers(settings: ProviderSettings) -> tuple[str, ...]:
     return tuple(etf["yahoo_symbol"] for etf in configured_sector_etfs(settings))
 
 
-def with_sector_counterparts(tickers: tuple[str, ...], settings: ProviderSettings) -> tuple[str, ...]:
-    """Include both listings whenever a configured sector ETF is selected."""
+def with_watchlist_counterparts(tickers: tuple[str, ...], settings: ProviderSettings) -> tuple[str, ...]:
+    """Include both listings whenever a configured watchlist ticker is selected."""
     equivalents = {}
-    for etf in configured_sector_etfs(settings):
+    for etf in configured_watchlist(settings):
         us_symbol = etf.get("us_equivalent")
         if us_symbol:
             ca_symbol = etf["yahoo_symbol"].strip().upper()
@@ -65,11 +81,14 @@ def ingest_daily_prices(
     request: HistoricalPriceRequest, storage: DuckDBStorage, settings: ProviderSettings
 ) -> dict[str, int]:
     """Fetch Yahoo Finance prices and persist them in a single transaction."""
+    fetch_started_at = datetime.now(UTC)
     listings = list(YFinanceProvider(settings).fetch_with_listings(request))
     fetched_at = datetime.now(UTC)
     with _write_lock:
         logger.info("Writing daily prices to DuckDB")
-        counts = upsert_yahoo_daily_prices(storage, listings, fetched_at=fetched_at)
+        counts = upsert_yahoo_daily_prices(
+            storage, listings, fetched_at=fetched_at, fetch_started_at=fetch_started_at,
+        )
     return {ticker: counts.get(ticker, 0) for ticker in request.tickers}
 
 
@@ -79,13 +98,14 @@ def ingest_sector_prices(
     start: date | None = None,
     end: date | None = None,
 ) -> dict[str, int]:
-    """Upsert daily bars for all configured sector ETFs and return counts by ticker.
+    """Upsert daily bars for the configured watchlist and return counts by ticker.
 
     The default window is the 28 calendar days before today's UTC date.
     Explicit dates are start-inclusive and end-exclusive. Fetch and write errors
     propagate to the caller.
     """
     settings = load_provider_settings("yahoo_finance")
-    tickers = with_sector_counterparts(configured_sector_tickers(settings), settings)
+    watchlist = tuple(listing["yahoo_symbol"] for listing in configured_watchlist(settings))
+    tickers = with_watchlist_counterparts(watchlist, settings)
     request = daily_price_request(tickers, start=start, end=end)
     return ingest_daily_prices(request, storage if storage is not None else DuckDBStorage(), settings)

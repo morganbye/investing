@@ -1,0 +1,28 @@
+main h2 { font-size: 1.25rem; margin-bottom: 8px; }
+.watchlist-section { margin-top: 28px; }
+.watchlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.watch h3 { font-size: 1.4rem; margin: 0 0 8px; }
+.watch a, #alerts a { color: var(--accent); text-underline-offset: 3px; }
+.watch .rule-name, .as-of, .note, #alert-status { color: var(--muted); font-size: .875rem; }
+.readings { margin-top: 14px; font-variant-numeric: tabular-nums; }
+.note { margin-top: 12px; }
+#alerts { padding-left: 1.25rem; margin-bottom: 0; }
+#alerts li + li { margin-top: 6px; }
+#alerts .rollover, #alerts .bearish_crossover, #alerts .downside { color: #ffaaa5; }
+
+.rule-editor legend { color: inherit; font-size: 1rem; font-weight: 650; padding-inline: 4px; }
+.rule-editor label { display: flex; padding: 0; border: 0; border-radius: 0; }
+.rule-editor .rule-scope-label { display: block; color: var(--muted); margin-top: 12px; }
+.rule-scope { width: 100%; }
+.rule-tickers { margin-top: 12px; max-height: 10rem; overflow: auto; }
+.rule-tickers:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 4px 12px; }
+.settings-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.settings-actions button {
+  border: 1px solid #458575; border-radius: 7px; background: #23483f;
+  color: inherit; padding: 8px 14px; font: inherit; cursor: pointer;
+}
+.settings-actions button:disabled { opacity: .6; cursor: default; }
+#rules-status { color: var(--muted); font-size: .875rem; }
+
+.alert-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.alert-header label { color: var(--muted); font-size: .875rem; }

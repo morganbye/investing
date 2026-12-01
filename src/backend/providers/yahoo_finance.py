@@ -3,6 +3,7 @@
 import logging
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from math import isfinite
 
 import yfinance
@@ -22,6 +23,7 @@ class YahooListing:
     timezone: str
     currency: str
     instrument_type: str
+    regular_close: datetime | None = None
 
 
 def _action(row, column: str) -> float | None:
@@ -57,12 +59,18 @@ class YFinanceProvider(DataProvider[HistoricalPriceRequest, HistoricalPrices]):
             if not bars:
                 continue
             metadata = ticker.get_history_metadata()
+            regular_close = metadata.get("currentTradingPeriod", {}).get("regular", {}).get("end")
+            if isinstance(regular_close, int):
+                regular_close = datetime.fromtimestamp(regular_close, UTC)
+            if not isinstance(regular_close, datetime) or regular_close.utcoffset() is None:
+                regular_close = None
             try:
                 listing = YahooListing(
                     exchange=metadata["exchangeName"],
                     timezone=metadata["exchangeTimezoneName"],
                     currency=metadata["currency"],
                     instrument_type=metadata["instrumentType"],
+                    regular_close=regular_close,
                 )
             except KeyError as error:
                 raise ValueError(f"Yahoo Finance omitted {error.args[0]} for {symbol}.") from error
